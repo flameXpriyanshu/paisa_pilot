@@ -3,12 +3,33 @@ import 'package:flutter/material.dart';
 import '../../../../../core/responsive/responsive.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/widgets/skeleton.dart';
+import '../../../../../core/widgets/slow_notice.dart';
 
 /// Shimmering placeholders in the shape of the Home page, shown during the
 /// first load: hero card, three insight tiles, the chart, then a few
 /// expense rows. Matching the real layout avoids a jump when data lands.
+/// A slow first load (the server waking up) adds a [SlowNotice] on top.
 class HomeSkeleton extends StatelessWidget {
   const HomeSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        _Placeholders(),
+        Positioned(
+          left: Gap.m,
+          right: Gap.m,
+          bottom: Gap.l,
+          child: Center(child: SlowNotice()),
+        ),
+      ],
+    );
+  }
+}
+
+class _Placeholders extends StatelessWidget {
+  const _Placeholders();
 
   @override
   Widget build(BuildContext context) {

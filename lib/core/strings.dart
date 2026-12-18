@@ -105,6 +105,17 @@ abstract final class Strings {
   static String get enterManually => _t('Enter manually', 'खुद भरें');
   static String get fillingInDetails =>
       _t('Filling in details…', 'जानकारी भर रहे हैं…');
+  static String get findingAmount =>
+      _t('Finding the amount and date…', 'रकम और तारीख़ देख रहे हैं…');
+  static String get pickingCategory =>
+      _t('Picking a category…', 'कैटेगरी चुन रहे हैं…');
+  static String get almostDone => _t('Almost done…', 'बस हो ही गया…');
+
+  /// Shown when a wait passes a few seconds: usually the server waking up.
+  static String get serverWakingUp => _t(
+    'Taking a little longer: the server is waking up.',
+    'थोड़ा ज़्यादा समय लग रहा है, सर्वर शुरू हो रहा है।',
+  );
   static String get readFailed => _t(
     'Couldn’t read that. Try again or enter it manually.',
     'यह पढ़ नहीं पाए। फिर कोशिश करें या खुद भरें।',

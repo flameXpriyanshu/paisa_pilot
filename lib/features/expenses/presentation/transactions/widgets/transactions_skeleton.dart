@@ -3,13 +3,34 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../../core/responsive/responsive.dart';
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/widgets/slow_notice.dart';
 
 /// Grey placeholder rows with a moving shine while the first page loads.
 ///
 /// A skeleton shaped like the real list feels faster than a spinner and the
-/// layout doesn't jump when the data arrives.
+/// layout doesn't jump when the data arrives. A slow load (the server
+/// waking up) adds a [SlowNotice] on top.
 class TransactionsSkeleton extends StatelessWidget {
   const TransactionsSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      children: [
+        _Placeholders(),
+        Positioned(
+          left: Gap.m,
+          right: Gap.m,
+          bottom: Gap.l,
+          child: Center(child: SlowNotice()),
+        ),
+      ],
+    );
+  }
+}
+
+class _Placeholders extends StatelessWidget {
+  const _Placeholders();
 
   @override
   Widget build(BuildContext context) {
