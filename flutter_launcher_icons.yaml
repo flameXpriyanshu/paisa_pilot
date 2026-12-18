@@ -1,0 +1,19 @@
+# App icon for every platform, made from our own artwork in assets/branding
+# (drawn by tool/make_brand_assets.py). Regenerate after changing it:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/branding/app_icon.png"
+  android: "ic_launcher"
+  min_sdk_android: 21
+  # Android 8+: the launcher shapes the icon (circle, squircle...) itself.
+  adaptive_icon_background: "assets/branding/icon_background.png"
+  adaptive_icon_foreground: "assets/branding/icon_foreground.png"
+  # Android 13+: "themed icons" tint this one-colour version.
+  adaptive_icon_monochrome: "assets/branding/icon_monochrome.png"
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+    background_color: "#0F766E"
+    theme_color: "#0F766E"

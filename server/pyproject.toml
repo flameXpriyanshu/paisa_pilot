@@ -1,0 +1,15 @@
+[project]
+name = "paisapilot-server"
+version = "1.0.0"
+description = "FastAPI backend for PaisaPilot Lite: expenses, AI extraction and the Ask PaisaPilot agent"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not live'"
+markers = [
+    "live: calls the real LLM API (costs money; needs LLM_API_KEY). Run with: pytest -m live -s",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:google.*",
+]

@@ -1,0 +1,15 @@
+# Files `gcloud run deploy --source .` must never upload. Without this file,
+# gcloud falls back to .gitignore. Spelling it out keeps the secrets in .env
+# out of Google Cloud even if .gitignore changes one day.
+# Check with: gcloud meta list-files-for-upload .
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db

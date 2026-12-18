@@ -1,0 +1,93 @@
+[
+  {
+    "id": "typed-auto",
+    "source": "text",
+    "text": "250 auto",
+    "expected": {"amount": 250, "category": "Transport", "days_ago": 0, "note": null}
+  },
+  {
+    "id": "typed-swiggy-upi",
+    "source": "text",
+    "text": "Swiggy 450 upi",
+    "expected": {"amount": 450, "category": "Food", "payment_mode": "UPI", "days_ago": 0, "note": null}
+  },
+  {
+    "id": "hindi-auto-today",
+    "source": "text",
+    "text": "आज ऑटो में 250 रुपये दिए",
+    "expected": {"amount": 250, "category": "Transport", "days_ago": 0}
+  },
+  {
+    "id": "hinglish-swiggy-kal-upi",
+    "source": "text",
+    "text": "kal swiggy pe 450 ka khana UPI se",
+    "expected": {"amount": 450, "merchant": "Swiggy", "category": "Food", "payment_mode": "UPI", "days_ago": 1}
+  },
+  {
+    "id": "hindi-dedh-sau-chai",
+    "source": "text",
+    "language": "hi",
+    "text": "डेढ़ सौ की चाय",
+    "expected": {"amount": 150, "merchant": null, "category": "Food", "days_ago": 0, "note_has": ["चाय"]}
+  },
+  {
+    "id": "typed-dal-tel-no-merchant",
+    "source": "text",
+    "text": "200 rupees on dal and tel",
+    "expected": {"amount": 200, "merchant": null, "category": "Groceries", "days_ago": 0, "note_has": ["dal", "oil"]}
+  },
+  {
+    "id": "hinglish-biscuit-no-merchant",
+    "source": "text",
+    "text": "biscuit liya 30 ka",
+    "expected": {"amount": 30, "merchant": null, "category": "Groceries", "days_ago": 0, "note_has": ["biscuit"]}
+  },
+  {
+    "id": "typed-electricity-yesterday",
+    "source": "text",
+    "text": "paid 1200 electricity bill by card yesterday",
+    "expected": {"amount": 1200, "category": "Bills", "payment_mode": "Card", "days_ago": 1}
+  },
+  {
+    "id": "typed-groceries-cash",
+    "source": "text",
+    "text": "vegetables and milk from kirana 340 cash",
+    "expected": {"amount": 340, "category": "Groceries", "payment_mode": "Cash", "days_ago": 0}
+  },
+  {
+    "id": "typed-movie-gpay",
+    "source": "text",
+    "text": "PVR movie tickets 680 via gpay",
+    "expected": {"amount": 680, "category": "Entertainment", "payment_mode": "UPI", "days_ago": 0}
+  },
+  {
+    "id": "receipt-restaurant-gst",
+    "source": "receipt",
+    "text": "SPICE GARDEN RESTAURANT\nKoramangala, Bengaluru\nGSTIN 29ABCDE1234F1Z5\nTable 7  Bill No 4521\nPaneer Butter Masala   1 x 280.00   280.00\nButter Naan            3 x 45.00    135.00\nSweet Lassi            2 x 60.00    120.00\nSub Total                           535.00\nCGST 2.5%                            13.38\nSGST 2.5%                            13.37\nRound off                            -0.75\nGRAND TOTAL                     Rs. 561.00\nPaid by UPI  Ref 634512987712\nThank you! Visit again",
+    "expected": {"amount": 561, "category": "Food", "payment_mode": "UPI"}
+  },
+  {
+    "id": "receipt-dmart-card",
+    "source": "receipt",
+    "text": "DMart Avenue Supermarts Ltd\nPowai, Mumbai\nTax Invoice\nAashirvaad Atta 5kg      1   289.00\nAmul Toned Milk 1L       4   272.00\nTata Salt 1kg            1    28.00\nSurf Excel 1kg           1   140.00\nTotal Items: 7\nTotal Qty: 7\nNET AMOUNT              729.00\nCard: VISA 4111 1111 1111 1111\nAuth Code 82391",
+    "expected": {"amount": 729, "category": "Groceries", "payment_mode": "Card"}
+  },
+  {
+    "id": "receipt-pharmacy",
+    "source": "receipt",
+    "text": "Apollo Pharmacy\nStore 1182, Hyderabad\nDolo 650 Tab 15s     2   61.20\nVicks Action 500     1   48.00\nBand Aid 10s         1   30.00\nGross Amt               139.20\nDiscount 10%            -13.92\nNet Payable Rs          125.28\nPayment Mode: Cash",
+    "expected": {"amount": 125.28, "category": "Health", "payment_mode": "Cash"}
+  },
+  {
+    "id": "receipt-fuel",
+    "source": "receipt",
+    "text": "INDIAN OIL\nCOCO Outlet Sector 18 Noida\nProduct: PETROL\nRate Rs/L: 94.77\nVolume(L): 21.10\nAmount Rs: 2000.00\nVehicle No: UP16XX1234\nMobile 9876543210\nPaid via PhonePe",
+    "expected": {"amount": 2000, "category": "Transport", "payment_mode": "UPI"}
+  },
+  {
+    "id": "receipt-mobile-recharge",
+    "source": "receipt",
+    "text": "Jio Prepaid Recharge Successful\nMobile Number: 9123456789\nPlan: Rs 349 - 28 days, 2GB/day\nAmount Paid: Rs 349.00\nTransaction ID BR000123456789\nPaid using Paytm UPI",
+    "expected": {"amount": 349, "category": "Bills", "payment_mode": "UPI"}
+  }
+]

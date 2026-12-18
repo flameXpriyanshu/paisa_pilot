@@ -1,0 +1,21 @@
+# Launch (splash) screen shown while the app starts, before Flutter draws
+# its first frame. Artwork from assets/branding (tool/make_brand_assets.py).
+# Regenerate after changing it:  dart run flutter_native_splash:create
+flutter_native_splash:
+  # Light mode: brand teal. Dark mode: the app's dark background, so there's
+  # no bright flash before the dark theme appears.
+  color: "#0F766E"
+  color_dark: "#0B1211"
+  image: assets/branding/splash_logo.png
+  image_dark: assets/branding/splash_logo.png
+
+  # Android 12+ always shows the system splash; it crops the image to a
+  # circle, so it uses a version with more padding.
+  android_12:
+    image: assets/branding/splash_android12.png
+    color: "#0F766E"
+    color_dark: "#0B1211"
+
+  android: true
+  ios: true
+  web: true
