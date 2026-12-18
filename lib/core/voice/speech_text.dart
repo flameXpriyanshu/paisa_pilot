@@ -66,16 +66,20 @@ double normalizeSoundLevel(double level) {
 
 /// Google's Android voices are named like "hi-in-x-hid-local": the letters
 /// after "-x-" name the speaker, and nothing in the voice says whether it
-/// is a man or a woman. These genders were measured on a phone by the
-/// median pitch of each voice (men about 100-150 Hz, women 180-250 Hz);
-/// see docs/HOW_IT_WORKS.md, "Male and female voice".
-const googleVoiceGenders = <String, String>{};
+/// is a man or a woman. These are the male ones, found by measuring each
+/// voice's median pitch on a phone (male 140-157 Hz, female 166-296 Hz).
+/// Google's default voice is female, so female needs no list.
+const googleMaleVoices = {
+  'hid', // Hindi (India)
+  'end', // English (India)
+  'iol', 'iom', 'tpd', // English (US)
+};
 
 final _googleVoiceCode = RegExp(r'-x-([a-z]+)-(?:local|network)$');
 
 /// "female", "male" or null (unknown) for one `getVoices` entry. iOS gives
 /// a `gender` field, some Android engines put the word in the name, and
-/// Google's voices are looked up in [googleVoiceGenders].
+/// Google's male voices are listed in [googleMaleVoices].
 String? ttsVoiceGender(Map<Object?, Object?> voice) {
   final field = voice['gender']?.toString().toLowerCase();
   if (field == 'female' || field == 'male') return field;
@@ -84,7 +88,7 @@ String? ttsVoiceGender(Map<Object?, Object?> voice) {
   if (name.contains('female')) return 'female';
   if (name.contains('male')) return 'male';
   final code = _googleVoiceCode.firstMatch(name)?.group(1);
-  return code == null ? null : googleVoiceGenders[code];
+  return googleMaleVoices.contains(code) ? 'male' : null;
 }
 
 /// Best-effort choice of a text-to-speech voice for [languageTag] and

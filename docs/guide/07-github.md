@@ -101,15 +101,16 @@ git push
 Commit small steps with clear messages, like *"Fix date picker on Confirm
 screen"*. Interviewers sometimes read the history.
 
-## About GitHub's "secret" warnings
+## What stays off GitHub
 
-GitHub may email you that it found a **"Google API Key"** in
-`lib/firebase_options.dart` or `android/app/google-services.json`. **For
-Firebase that's expected and safe.** Those keys only identify your Firebase
-project and are meant to ship inside the app. Your data is protected by
-Firebase sign-in and by your server checking every request.
+Git ignores these files, so they stay on your computer only:
 
-What would be a **real** leak: your Claude key (`sk-ant-…`) or your database
-URL/password. Those live only in `server/.env`, which Git ignores.
+- `server/.env`: your Claude key (`sk-ant-…`) and database URL/password
+- `lib/firebase_options.dart` and `android/app/google-services.json`: your
+  Firebase config. Anyone who clones the repo makes their own with
+  `flutterfire configure`. CI uses `tool/firebase_options_template.dart`.
+
+If one of them ever gets pushed by mistake, change that key or password
+right away. Deleting the file from GitHub isn't enough.
 
 Next: **[8 · Put the server online (Cloud Run) →](08-deploy-cloud-run.md)**

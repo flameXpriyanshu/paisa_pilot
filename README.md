@@ -1,39 +1,44 @@
 # PaisaPilot
 
-Type or say “250 auto rickshaw” (or “200 रुपये दाल और तेल”), or snap a
-receipt, and PaisaPilot logs the expense for you. Then ask it anything about
-your spending, in English or Hindi.
+An AI expense tracker for Android, in English and Hindi. Type or say
+“250 auto rickshaw” (or “200 रुपये दाल और तेल”), or snap a receipt, and
+PaisaPilot logs the expense. Then ask it anything about your spending.
 
-**New here?** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) explains every
-part of the project, every flow end to end, and how it was built.
+| Home | Charts | Transactions | Add an expense |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.png" width="200" alt="Home: month total, budget and insights"> | <img src="docs/screenshots/charts.png" width="200" alt="Daily bar chart and category donut"> | <img src="docs/screenshots/transactions.png" width="200" alt="Transactions grouped by day"> | <img src="docs/screenshots/add_expense.png" width="200" alt="Add an expense by typing a sentence"> |
 
-An Android-first AI expense tracker: a Flutter app with Bloc/Cubit, a FastAPI +
-PostgreSQL backend, structured LLM extraction, and a tool-calling agent that
-streams its answers.
+## Download
 
-<!-- Add screenshots and the demo GIF here. -->
+**Android app:** [PaisaPilot-v1.0.0.apk](https://github.com/flameXpriyanshu/paisa_pilot/releases/latest)
+from the Releases page (Android 7.0 or newer).
+
+1. Open the link on your Android phone and download the APK.
+2. Open it and allow **Install unknown apps** when Android asks (the app is
+   not on the Play Store yet).
+3. Sign in with Google or email and add your first expense.
+
+The APK uses the hosted demo server. Each account can ask the AI 30
+questions a day.
 
 ## Features
 
-- **Add an expense 3 ways:** a quick sentence, a receipt photo (text read
-  on the phone with ML Kit), or a manual form. All three end on one Confirm
-  screen, where fields the AI was unsure about are outlined in amber.
-  The AI writes a note of what was bought (“Dal and oil”), picks the
-  category from the items, and asks “Where did you buy it?” instead of
-  inventing a shop.
+- **Add an expense 3 ways:** a quick sentence, a receipt photo (text read on
+  the phone with ML Kit), or a manual form. All three end on one Confirm
+  screen; fields the AI was unsure about are outlined in amber.
 - **Home:** this month's total vs last month, a monthly budget ring, a daily
   bar chart, a category donut, insight tiles and recent expenses.
 - **Transactions:** grouped by day, search, category filter, swipe to delete
-  with Undo, tap to edit or delete.
-- **Ask PaisaPilot:** an AI agent answers questions like “How much did I spend
-  on food this month?” using 3 read-only tools, streaming its answer word by
-  word, and can read the answer aloud.
-- **Voice commands:** tap the mic on Home and say “खाने के लेन-देन दिखाओ”,
-  “dark mode” or “बजट 15 हज़ार रखो”. Claude works out the intent; the app
-  does it and confirms out loud.
+  with Undo, tap to edit.
+- **Ask PaisaPilot:** an AI agent answers questions like “How much did I
+  spend on food this month?” with 3 read-only tools, streams its answer word
+  by word, and can read it aloud.
+- **Voice commands:** tap the mic on Home and say “show food transactions”,
+  “dark mode” or “बजट 15 हज़ार रखो”; the app does it and confirms out loud.
 - **English or Hindi:** the whole app, the AI's notes and answers switch
-  language, and the assistant's Hindi matches its voice (“बता सकती हूँ”).
-- **Light and dark themes**, an original app icon and splash screen.
+  language, and the assistant's Hindi matches its voice: female (“बता सकती
+  हूँ”) or male (“बता सकता हूँ”).
+- **Light and dark themes.**
 
 ## Architecture
 
@@ -41,88 +46,182 @@ streams its answers.
 Android phone                          Google Cloud Run                 Services
 ┌──────────────────────┐   HTTPS +    ┌───────────────────────────┐
 │ Flutter app          │  Firebase    │ FastAPI                   │──▶ Firebase Auth (verify token)
-│ Cubits + ChatBloc    │──ID token──▶ │ REST API + SSE streaming  │──▶ Supabase Postgres (SQL)
-│ go_router, Dio, get_it│             │ Agent loop with 3 tools   │──▶ Claude Haiku 5.5 (LLM)
+│ Cubits + ChatBloc    │──ID token──▶ │ REST API + SSE streaming  │──▶ PostgreSQL (Supabase)
+│ go_router, Dio       │              │ Agent loop with 3 tools   │──▶ Claude Haiku 5.5 (LLM)
 │ ML Kit OCR on device │              │ Holds every API key       │
 └──────────────────────┘              └───────────────────────────┘
 ```
 
-The app never calls the LLM directly: every AI request goes through FastAPI,
-so the API key stays on the server. The agent cannot write SQL; it can only
-call three fixed queries, each filtered by the signed-in user's id:
+- The app never calls the LLM directly. Every AI request goes through
+  FastAPI, so the API key stays on the server.
+- The agent cannot write SQL. It can only call three fixed, read-only
+  queries, each filtered by the signed-in user's id:
+  `get_spending_summary`, `search_expenses` and `compare_periods`.
+- Card numbers and long digit runs are masked before any text reaches the
+  LLM.
 
-| Tool | Returns |
+## Tech stack and versions
+
+**Tools**
+
+| Tool | Version |
 |---|---|
-| `get_spending_summary(start, end, group_by)` | Totals by category, merchant or day |
-| `search_expenses(query, category, start, end, limit)` | Up to 20 matching expenses |
-| `compare_periods(a_start, a_end, b_start, b_end)` | Totals for two periods and the change |
+| Flutter | 3.38.7 (stable) |
+| Dart | 3.10.7 |
+| Android | minSdk 24, targetSdk 36 |
+| Java (for Gradle) | 17 |
+| Python | 3.12 or newer |
+| PostgreSQL | Supabase (Postgres 15+) |
+| LLM | Claude Haiku 5.5 (`claude-haiku-5-5`), Anthropic API |
+| Auth | Firebase Authentication (Google and email sign-in) |
+| Hosting | Google Cloud Run (Docker, `python:3.12-slim`) |
+| CI | GitHub Actions |
 
-**State management:** Cubits for screens driven by taps (Auth, Home, Add,
-Transactions); a Bloc for the chat, because it reacts to a stream of server
-events (`status`, `token`, `expenses`, `done`), each mapped to a named event.
+**Flutter packages**
 
-## Tech stack
+| Package | Version | Used for |
+|---|---|---|
+| flutter_bloc | 9.1.2 | State management (Cubit + Bloc) |
+| equatable | 3.0.0 | Value equality for states |
+| go_router | 17.5.0 | Navigation |
+| get_it | 9.3.0 | Dependency injection |
+| dio | 5.11.1 | REST calls and SSE streaming |
+| firebase_core | 5.1.0 | Firebase setup |
+| firebase_auth | 7.0.1 | Sign-in |
+| google_sign_in | 7.2.0 | Google sign-in |
+| google_mlkit_text_recognition | 0.16.0 | Reading receipts on the phone |
+| image_picker | 1.2.3 | Camera and gallery |
+| speech_to_text | 7.4.0 | Voice input |
+| flutter_tts | 4.2.5 | Reading answers aloud |
+| fl_chart | 1.3.2 | Charts |
+| google_fonts | 8.2.1 | Plus Jakarta Sans and Inter |
+| intl / flutter_localizations | 0.20.2 / SDK | English and Hindi |
+| shared_preferences | 2.5.5 | Settings |
+| package_info_plus | 10.2.2 | App version in Settings |
+| shimmer | 3.0.0 | Loading placeholders |
+| bloc_test, mocktail | 10.0.1, 1.0.5 | Tests |
+| flutter_lints | 6.0.0 | Lint rules |
+| flutter_launcher_icons, flutter_native_splash | 0.14.4, 2.4.7 | App icon and splash |
 
-| Layer | Choice |
+**Server packages** (`server/requirements.txt`)
+
+| Package | Version |
 |---|---|
-| App | Flutter 3.38, Dart 3, Material 3 |
-| State | flutter_bloc (Cubit + Bloc), equatable |
-| Navigation + DI | go_router, get_it |
-| Network | Dio (REST and SSE streaming) |
-| On-device ML | google_mlkit_text_recognition |
-| Backend | Python, FastAPI, Pydantic, SQLAlchemy |
-| Database | PostgreSQL on Supabase |
-| Auth | Firebase Auth (Google + email) |
-| LLM | Claude Haiku 5.5 via the Anthropic SDK |
-| Hosting | Google Cloud Run |
-| Tests + CI | bloc_test, mocktail, pytest, GitHub Actions |
+| fastapi | 0.168 |
+| uvicorn | 0.58 |
+| pydantic / pydantic-settings | 2.14 / 2.16 |
+| SQLAlchemy | 2.1 |
+| psycopg (v3) | 3.3 |
+| firebase-admin | 7.8 |
+| anthropic | 2.22 |
+| pytest, httpx | 9.2, 0.28 |
 
-## Project layout
+## What you need to run it
 
-```
-lib/                 Flutter app (core/ + features/auth, expenses, chat,
-                     settings, assistant)
-test/                bloc_test and unit tests, mirroring lib/
-server/              FastAPI app, SQL migrations, pytest, Dockerfile
-tool/                Brand-art generator and the end-to-end API test
-docs/HOW_IT_WORKS.md Every part, every flow, and how it was built
-docs/API.md          The API contract shared by app and server
-docs/SETUP.md        Accounts, keys and run steps (short checklist)
-docs/guide/          The same steps for beginners, click by click
-.github/workflows/   CI: flutter analyze, flutter test, pytest
-```
+- Flutter 3.38+ with the Android SDK, and an Android phone (USB debugging on)
+  or emulator
+- Python 3.12+
+- A **Firebase** project with Authentication (Google and Email/Password)
+  turned on
+- A **PostgreSQL** database (a free Supabase project works)
+- An **Anthropic API key** from https://console.anthropic.com
 
-## Run locally
+No keys are in this repository. You create your own:
 
-Full steps, including Firebase and Supabase setup, are in
-[docs/SETUP.md](docs/SETUP.md), or click by click in
-[docs/guide/](docs/guide/00-START-HERE.md). Short version:
+| File | How to create it |
+|---|---|
+| `server/.env` | Copy `server/.env.example` and fill in `DATABASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `FIREBASE_PROJECT_ID` |
+| `lib/firebase_options.dart` and `android/app/google-services.json` | `dart pub global activate flutterfire_cli` then `flutterfire configure --platforms=android` |
+
+## Run it
+
+**1. Database.** Run the SQL files in `server/migrations/` in order
+(`001`, `002`, `003`) in your database's SQL editor.
+
+**2. Server.**
 
 ```bash
-# Server
 cd server
-python -m venv .venv && .venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # fill in the keys
+copy .env.example .env            # macOS/Linux: cp; then fill in the values
 uvicorn app.main:app --reload --port 8000
+```
 
-# App (phone on USB with debugging on; adb reverse sends the phone's
-# localhost:8000 to this computer, so the default API URL just works)
+**3. App** (phone connected over USB):
+
+```bash
 flutter pub get
-adb reverse tcp:8000 tcp:8000
+adb reverse tcp:8000 tcp:8000     # the phone's localhost:8000 reaches the server
 flutter run
 ```
 
-Tests:
+To use a deployed server instead:
+`flutter run --dart-define=API_BASE_URL=https://your-server-url`.
+A release APK: `flutter build apk --release --dart-define=API_BASE_URL=https://your-server-url`.
+
+## Tests
 
 ```bash
-flutter analyze && flutter test
-cd server && pytest            # pytest -m live runs real LLM accuracy checks
+flutter analyze
+flutter test                      # app: Bloc/Cubit, widgets, offline cases
+cd server && pytest               # server: API, agent tools, security
+pytest -m live                    # optional: real LLM accuracy checks (needs a key)
 ```
 
-## Future work
+## Project structure
 
-- Bank SMS import with native Kotlin, and a home-screen widget
-- Unusual-spend alerts and push notifications
-- Offline mode with a local database that syncs
-- Agent actions that change data, behind a confirm step
+```
+paisa_pilot/
+├── lib/                          Flutter app
+│   ├── main.dart                 Start-up: Firebase, DI, theme, language
+│   ├── core/
+│   │   ├── di/                   get_it registrations
+│   │   ├── network/              Dio client, auth + language interceptors, SSE
+│   │   ├── router/               go_router routes and bottom navigation
+│   │   ├── theme/                Light and dark themes
+│   │   ├── voice/                Speech-to-text, text-to-speech
+│   │   ├── widgets/              Shared widgets
+│   │   └── strings.dart          Every UI text, in English and Hindi
+│   └── features/                 One folder per feature
+│       ├── auth/                 Sign-in
+│       ├── expenses/             Home, add, confirm, transactions
+│       ├── chat/                 Ask PaisaPilot (streaming agent)
+│       ├── assistant/            Voice commands on Home
+│       └── settings/             Theme, language, voice, budget
+│           ├── data/             API calls and local storage
+│           ├── domain/           Models and rules (where needed)
+│           └── presentation/     Cubits/Blocs, screens, widgets
+├── test/                         App tests, mirroring lib/
+├── server/
+│   ├── app/
+│   │   ├── routers/              HTTP endpoints
+│   │   ├── schemas/              Pydantic request and response models
+│   │   ├── services/             Business logic, agent loop, agent tools
+│   │   ├── llm/                  Claude client
+│   │   ├── models.py             SQLAlchemy tables
+│   │   └── messages.py           User-facing messages, English and Hindi
+│   ├── migrations/               SQL, run in order
+│   ├── tests/                    pytest
+│   └── Dockerfile                Cloud Run image
+├── docs/
+│   ├── API.md                    The API contract between app and server
+│   ├── HOW_IT_WORKS.md           Every part and every flow, explained
+│   └── SETUP.md                  Accounts, keys and run steps
+├── tool/                         End-to-end API test, Firebase config template
+└── .github/workflows/ci.yml      flutter analyze, flutter test, pytest
+```
+
+## Adding a feature
+
+1. **Contract first:** describe the new endpoint in `docs/API.md`.
+2. **Server:** a Pydantic model in `server/app/schemas/`, the logic in
+   `server/app/services/`, the route in `server/app/routers/`, and tests in
+   `server/tests/`. Every query filters by the signed-in user's id.
+3. **App:** a folder in `lib/features/<name>/` with `data/` and
+   `presentation/`; register it in `lib/core/di/`, add its route in
+   `lib/core/router/`, and its texts (English and Hindi) in
+   `lib/core/strings.dart`.
+4. **Check:** `flutter analyze`, `flutter test` and `pytest` must pass. CI
+   runs them on every push.

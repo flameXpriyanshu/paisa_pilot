@@ -129,6 +129,25 @@ void main() {
     });
   });
 
+  test("picks Google's male Hindi and English voices by their code", () {
+    const google = [
+      {'name': 'hi-in-x-hia-local', 'locale': 'hi-IN'},
+      {'name': 'hi-in-x-hic-local', 'locale': 'hi-IN'},
+      {
+        'name': 'hi-in-x-hid-network',
+        'locale': 'hi-IN',
+        'network_required': '1',
+      },
+      {'name': 'hi-in-x-hid-local', 'locale': 'hi-IN'},
+      {'name': 'en-in-x-ena-local', 'locale': 'en-IN'},
+      {'name': 'en-in-x-end-local', 'locale': 'en-IN'},
+    ];
+    expect(pickTtsVoice(google, 'hi-IN', 'male')?['name'], 'hi-in-x-hid-local');
+    expect(pickTtsVoice(google, 'en-IN', 'male')?['name'], 'en-in-x-end-local');
+    // Female keeps Google's default voice, which is female.
+    expect(pickTtsVoice(google, 'hi-IN', 'female'), isNull);
+  });
+
   test('ttsPitch lowers the voice only when no male voice was found', () {
     expect(ttsPitch('male', voiceFound: false), lessThan(1));
     expect(ttsPitch('male', voiceFound: true), 1);
